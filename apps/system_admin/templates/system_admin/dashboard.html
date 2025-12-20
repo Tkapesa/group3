@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>System Admin Dashboard - Fingerprint Attendance</title>
+    <style>
+      /* ========== GLOBAL STYLES ========== */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #f8f9fa;
+        color: #333;
+      }
+
+      /* ========== HEADER ========== */
+      .admin-header {
+        background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+        color: white;
+        padding: 25px 40px;
+        box-shadow: 0 3px 15px rgba(0, 0, 0, 0.1);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+      }
+
+      .header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+
+      .admin-header h1 {
+        font-size: 2em;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .admin-controls {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .logout-btn {
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.3s;
+        font-weight: bold;
+      }
+
+      .logout-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: translateY(-2px);
+      }
+
+      /* ========== ADMIN NAV ========== */
+      .admin-nav {
+        background: white;
+        padding: 15px 40px;
+        border-bottom: 2px solid #ff9800;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      }
+
+      .nav-menu {
+        display: flex;
+        gap: 30px;
+        list-style: none;
+      }
+
+      .nav-item {
+        position: relative;
+      }
+
+      .nav-link {
+        color: #333;
+        text-decoration: none;
+        padding: 10px 15px;
+        border-radius: 6px;
+        transition: all 0.3s;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .nav-link:hover,
+      .nav-link.active {
+        background: #fff3e0;
+        color: #ff9800;
+      }
+
+      /* ========== MAIN CONTENT ========== */
+      .admin-content {
+        padding: 40px;
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      /* ========== SYSTEM STATS ========== */
+      .system-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+      }
+
+      .stat-card {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        display: flex;
+        align-items: center;
+        gap: 25px;
+        transition: all 0.3s;
+        border-left: 5px solid;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+      }
+
+      .stat-card:nth-child(1) {
+        border-color: #2196f3;
+      }
+      .stat-card:nth-child(2) {
+        border-color: #4caf50;
+      }
+      .stat-card:nth-child(3) {
+        border-color: #ff9800;
+      }
+      .stat-card:nth-child(4) {
+        border-color: #9c27b0;
+      }
+
+      .stat-icon {
+        font-size: 3em;
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .stat-card:nth-child(1) .stat-icon {
+        background: #e3f2fd;
+        color: #2196f3;
+      }
+      .stat-card:nth-child(2) .stat-icon {
+        background: #e8f5e9;
+        color: #4caf50;
+      }
+      .stat-card:nth-child(3) .stat-icon {
+        background: #fff3e0;
+        color: #ff9800;
+      }
+      .stat-card:nth-child(4) .stat-icon {
+        background: #f3e5f5;
+        color: #9c27b0;
+      }
+
+      .stat-info h3 {
+        font-size: 0.9em;
+        color: #666;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .stat-number {
+        font-size: 2.5em;
+        font-weight: bold;
+        color: #333;
+        line-height: 1;
+      }
+
+      .stat-change {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 10px;
+        font-size: 0.9em;
+      }
+
+      .stat-change.positive {
+        color: #4caf50;
+      }
+      .stat-change.negative {
+        color: #f44336;
+      }
+
+      /* ========== QUICK ACTIONS ========== */
+      .quick-actions-section {
+        margin-bottom: 40px;
+      }
+
+      .section-title {
+        font-size: 1.8em;
+        color: #333;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .section-title:after {
+        content: "";
+        flex: 1;
+        height: 2px;
+        background: linear-gradient(to right, #ff9800, transparent);
+      }
+
+      .action-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 25px;
+      }
+
+      .action-card {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s;
+        border: 2px solid transparent;
+      }
+
+      .action-card:hover {
+        border-color: #ff9800;
+        transform: translateY(-5px);
+      }
+
+      .action-card-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .action-icon {
+        font-size: 2.5em;
+        color: #ff9800;
+      }
+
+      .action-card h3 {
+        color: #333;
+        font-size: 1.3em;
+      }
+
+      .action-card p {
+        color: #666;
+        line-height: 1.6;
+        margin-bottom: 25px;
+      }
+
+      .action-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn-primary {
+        background: #ff9800;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background: #f57c00;
+        transform: translateY(-2px);
+      }
+
+      .btn-secondary {
+        background: #f8f9fa;
+        color: #333;
+        border: 2px solid #e0e0e0;
+      }
+
+      .btn-secondary:hover {
+        background: #e9ecef;
+      }
+
+      /* ========== PENDING TASKS ========== */
+      .pending-tasks {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        margin-bottom: 40px;
+        overflow: hidden;
+      }
+
+      .tasks-header {
+        background: #ff9800;
+        color: white;
+        padding: 20px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .tasks-count {
+        background: white;
+        color: #ff9800;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-weight: bold;
+      }
+
+      .tasks-list {
+        padding: 0;
+      }
+
+      .task-item {
+        padding: 20px 30px;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        transition: background 0.3s;
+      }
+
+      .task-item:hover {
+        background: #f8f9fa;
+      }
+
+      .task-item:last-child {
+        border-bottom: none;
+      }
+
+      .task-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: #fff3e0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ff9800;
+        font-size: 1.5em;
+      }
+
+      .task-details {
+        flex: 1;
+      }
+
+      .task-details h4 {
+        color: #333;
+        margin-bottom: 5px;
+      }
+
+      .task-details p {
+        color: #666;
+        font-size: 0.9em;
+      }
+
+      .task-actions {
+        display: flex;
+        gap: 10px;
+      }
+
+      .btn-sm {
+        padding: 8px 15px;
+        font-size: 0.9em;
+      }
+
+      /* ========== SYSTEM STATUS ========== */
+      .system-status {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        padding: 30px;
+        margin-bottom: 40px;
+      }
+
+      .status-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 25px;
+      }
+
+      .status-item {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+      }
+
+      .status-indicator {
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+      }
+
+      .status-online {
+        background: #4caf50;
+        box-shadow: 0 0 10px #4caf50;
+      }
+      .status-offline {
+        background: #f44336;
+        box-shadow: 0 0 10px #f44336;
+      }
+      .status-warning {
+        background: #ffc107;
+        box-shadow: 0 0 10px #ffc107;
+      }
+
+      .status-info h4 {
+        color: #333;
+        margin-bottom: 5px;
+      }
+
+      .status-info p {
+        color: #666;
+        font-size: 0.9em;
+      }
+
+      /* ========== RECENT ACTIVITY ========== */
+      .activity-timeline {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        padding: 30px;
+      }
+
+      .timeline-item {
+        position: relative;
+        padding-left: 40px;
+        margin-bottom: 30px;
+      }
+
+      .timeline-item:before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #ff9800;
+      }
+
+      .timeline-item:after {
+        content: "";
+        position: absolute;
+        left: 9px;
+        top: 20px;
+        bottom: -30px;
+        width: 2px;
+        background: #e0e0e0;
+      }
+
+      .timeline-item:last-child:after {
+        display: none;
+      }
+
+      .timeline-content {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+      }
+
+      .timeline-content h4 {
+        color: #333;
+        margin-bottom: 10px;
+      }
+
+      .timeline-content p {
+        color: #666;
+        margin-bottom: 5px;
+      }
+
+      .timeline-time {
+        color: #999;
+        font-size: 0.9em;
+      }
+
+      /* ========== FOOTER ========== */
+      .admin-footer {
+        background: #333;
+        color: white;
+        padding: 25px 40px;
+        text-align: center;
+        margin-top: 50px;
+      }
+
+      .footer-links {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        margin-bottom: 15px;
+      }
+
+      .footer-links a {
+        color: #ccc;
+        text-decoration: none;
+        transition: color 0.3s;
+      }
+
+      .footer-links a:hover {
+        color: white;
+      }
+
+      /* ========== RESPONSIVE ========== */
+      @media (max-width: 1024px) {
+        .admin-content {
+          padding: 30px;
+        }
+
+        .system-stats,
+        .action-grid,
+        .status-grid {
+          grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        }
+      }
+
+      @media (max-width: 768px) {
+        .admin-header,
+        .admin-nav {
+          padding: 20px;
+        }
+
+        .header-top {
+          flex-direction: column;
+          gap: 15px;
+          text-align: center;
+        }
+
+        .nav-menu {
+          flex-wrap: wrap;
+          gap: 10px;
+        }
+
+        .admin-content {
+          padding: 20px;
+        }
+
+        .system-stats,
+        .action-grid,
+        .status-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Admin Header -->
+    <header class="admin-header">
+      <div class="header-top">
+        <h1>⚙️ System Administration Dashboard</h1>
+        <div class="admin-controls">
+          <span
+            >Welcome,
+            <strong>{{ admin_name|default:"Administrator" }}</strong></span
+          >
+          <a href="{% url 'logout' %}" class="logout-btn">🚪 Logout</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Admin Navigation -->
+    <nav class="admin-nav">
+      <ul class="nav-menu">
+        <li class="nav-item">
+          <a
+            href="{% url 'system_admin:admin_dashboard' %}"
+            class="nav-link active"
+          >
+            📊 Dashboard
+          </a>
+        </li>
+        <li class="nav-item">
+          <a
+            href="{% url 'system_admin:enroll_fingerprint' %}"
+            class="nav-link"
+          >
+            👆 Enroll Fingerprints
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/" class="nav-link" target="_blank">
+            ⚙️ Django Admin
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link"> 👥 Manage Users </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link"> 📚 Courses </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link"> 📊 Reports </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link"> 🔧 System Settings </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="admin-content">
+      <!-- System Stats -->
+      <section class="system-stats">
+        <div class="stat-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-info">
+            <h3>Total Users</h3>
+            <div class="stat-number">{{ total_users|default:"256" }}</div>
+            <div class="stat-change positive">
+              <span>↑ 12 this week</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">🎓</div>
+          <div class="stat-info">
+            <h3>Active Students</h3>
+            <div class="stat-number">{{ active_students|default:"198" }}</div>
+            <div class="stat-change positive">
+              <span>↑ 8 today</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">👨‍🏫</div>
+          <div class="stat-info">
+            <h3>Teachers</h3>
+            <div class="stat-number">{{ teachers|default:"15" }}</div>
+            <div class="stat-change">
+              <span>No change</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">👆</div>
+          <div class="stat-info">
+            <h3>Fingerprints Enrolled</h3>
+            <div class="stat-number">
+              {{ fingerprints_enrolled|default:"187" }}
+            </div>
+            <div class="stat-change negative">
+              <span>↓ 3 pending</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Actions -->
+      <section class="quick-actions-section">
+        <h2 class="section-title">🚀 Quick Actions</h2>
+        <div class="action-grid">
+          <div class="action-card">
+            <div class="action-card-header">
+              <div class="action-icon">👆</div>
+              <h3>Enroll Fingerprints</h3>
+            </div>
+            <p>
+              Register new student fingerprints using ESP fingerprint scanner.
+              Send enrollment requests to hardware devices.
+            </p>
+            <div class="action-buttons">
+              <a
+                href="{% url 'system_admin:enroll_fingerprint' %}"
+                class="btn btn-primary"
+              >
+                Start Enrollment
+              </a>
+              <a href="#" class="btn btn-secondary">View Pending</a>
+            </div>
+          </div>
+
+          <div class="action-card">
+            <div class="action-card-header">
+              <div class="action-icon">👥</div>
+              <h3>User Management</h3>
+            </div>
+            <p>
+              Add, edit, or remove users. Assign roles, reset passwords, and
+              manage user permissions across the system.
+            </p>
+            <div class="action-buttons">
+              <a
+                href="/admin/auth/user/"
+                class="btn btn-primary"
+                target="_blank"
+              >
+                Manage Users
+              </a>
+              <a href="#" class="btn btn-secondary">Add New User</a>
+            </div>
+          </div>
+
+          <div class="action-card">
+            <div class="action-card-header">
+              <div class="action-icon">📊</div>
+              <h3>Generate Reports</h3>
+            </div>
+            <p>
+              Create detailed attendance reports, export data to Excel/PDF, and
+              analyze attendance patterns and trends.
+            </p>
+            <div class="action-buttons">
+              <a href="#" class="btn btn-primary">Create Report</a>
+              <a href="#" class="btn btn-secondary">View Analytics</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pending Tasks -->
+      <section class="pending-tasks">
+        <div class="tasks-header">
+          <h3>📝 Pending Tasks</h3>
+          <span class="tasks-count">{{ pending_tasks|default:"5" }} tasks</span>
+        </div>
+        <div class="tasks-list">
+          {% for task in pending_tasks_list %}
+          <div class="task-item">
+            <div class="task-icon">
+              {% if task.type == "fingerprint" %}👆 {% elif task.type == "user"
+              %}👤 {% elif task.type == "course" %}📚 {% else %}📌{% endif %}
+            </div>
+            <div class="task-details">
+              <h4>{{ task.title }}</h4>
+              <p>{{ task.description }}</p>
+            </div>
+            <div class="task-actions">
+              {% if task.type == "fingerprint" %}
+              <a
+                href="{% url 'system_admin:enroll_fingerprint' %}"
+                class="btn btn-primary btn-sm"
+              >
+                Process
+              </a>
+              {% endif %}
+              <button class="btn btn-secondary btn-sm">Mark Done</button>
+            </div>
+          </div>
+          {% empty %}
+          <div class="task-item" style="justify-content: center; padding: 30px">
+            <div style="text-align: center; color: #666">
+              <div style="font-size: 2em; margin-bottom: 10px">🎉</div>
+              <h4>No pending tasks</h4>
+              <p>All tasks are completed!</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- System Status -->
+      <section class="system-status">
+        <h2 class="section-title">🔧 System Status</h2>
+        <div class="status-grid">
+          <div class="status-item">
+            <div class="status-indicator status-online"></div>
+            <div class="status-info">
+              <h4>Database Server</h4>
+              <p>Firebase Connection Active</p>
+            </div>
+          </div>
+
+          <div class="status-item">
+            <div class="status-indicator status-online"></div>
+            <div class="status-info">
+              <h4>Web Server</h4>
+              <p>Django Running Smoothly</p>
+            </div>
+          </div>
+
+          <div class="status-item">
+            <div class="status-indicator status-warning"></div>
+            <div class="status-info">
+              <h4>ESP Devices</h4>
+              <p>1 of 3 devices offline</p>
+            </div>
+          </div>
+
+          <div class="status-item">
+            <div class="status-indicator status-online"></div>
+            <div class="status-info">
+              <h4>Storage</h4>
+              <p>1.2GB of 10GB used</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent Activity -->
+      <section class="activity-timeline">
+        <h2 class="section-title">📝 Recent System Activity</h2>
+        {% for activity in recent_activity %}
+        <div class="timeline-item">
+          <div class="timeline-content">
+            <h4>{{ activity.title }}</h4>
+            <p>{{ activity.description }}</p>
+            <div class="timeline-time">
+              {{ activity.time }} • {{ activity.user }}
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div style="text-align: center; padding: 40px; color: #666">
+          <div style="font-size: 3em; margin-bottom: 15px">📊</div>
+          <h4>No recent activity</h4>
+          <p>System activity will appear here</p>
+        </div>
+        {% endfor %}
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="admin-footer">
+      <div class="footer-links">
+        <a href="#">System Documentation</a>
+        <a href="#">Support Tickets</a>
+        <a href="#">Backup Status</a>
+        <a href="#">API Documentation</a>
+      </div>
+      <p>Fingerprint Attendance System • System Administration Portal v2.1</p>
+      <p style="margin-top: 10px; font-size: 0.9em; opacity: 0.8">
+        Last updated: {{ current_date|default:"Today" }} | Server Time: {{
+        server_time|default:"00:00" }}
+      </p>
+    </footer>
+
+    <script>
+      // Update server time
+      function updateServerTime() {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString("en-US", {
+          hour12: true,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+        const dateString = now.toLocaleDateString("en-US", {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        });
+
+        // Update elements if they exist
+        const timeElement = document.querySelector(".server-time");
+        const dateElement = document.querySelector(".current-date");
+
+        if (timeElement) timeElement.textContent = timeString;
+        if (dateElement) dateElement.textContent = dateString;
+      }
+
+      // Update time every second
+      setInterval(updateServerTime, 1000);
+      updateServerTime(); // Initial call
+
+      // Task completion
+      document.querySelectorAll(".btn-secondary").forEach((btn) => {
+        if (btn.textContent.includes("Mark Done")) {
+          btn.addEventListener("click", function () {
+            const taskItem = this.closest(".task-item");
+            taskItem.style.opacity = "0.5";
+            taskItem.style.pointerEvents = "none";
+
+            setTimeout(() => {
+              taskItem.remove();
+              updateTaskCount();
+            }, 300);
+          });
+        }
+      });
+
+      function updateTaskCount() {
+        const tasks = document.querySelectorAll(".task-item");
+        const countElement = document.querySelector(".tasks-count");
+        if (countElement) {
+          countElement.textContent = tasks.length + " tasks";
+        }
+      }
+
+      // System status refresh
+      function refreshSystemStatus() {
+        // Simulate status check
+        console.log("Refreshing system status...");
+      }
+
+      // Refresh every 5 minutes
+      setInterval(refreshSystemStatus, 300000);
+    </script>
+  </body>
+</html>
