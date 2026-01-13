@@ -1,803 +1,139 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Admin Login - Fingerprint Attendance System</title>
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
-
-      body {
-        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-        background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 20px;
-      }
-
-      .login-container {
-        width: 100%;
-        max-width: 450px;
-      }
-
-      .login-card {
-        background: white;
-        border-radius: 20px;
-        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-        overflow: hidden;
-      }
-
-      .login-header {
-        background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
-        padding: 40px 30px;
-        text-align: center;
-        color: white;
-        position: relative;
-      }
-
-      .security-badge {
-        position: absolute;
-        top: 20px;
-        right: 20px;
-        background: rgba(255, 255, 255, 0.2);
-        padding: 8px 15px;
-        border-radius: 20px;
-        font-size: 0.9em;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .login-header h1 {
-        font-size: 2.2em;
-        margin-bottom: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 15px;
-      }
-
-      .login-header p {
-        opacity: 0.9;
-        font-size: 1.1em;
-      }
-
-      .login-body {
-        padding: 40px 30px;
-      }
-
-      /* Security Indicator */
-      .security-indicator {
-        background: #f8f9fa;
-        border-radius: 12px;
-        padding: 15px;
-        margin-bottom: 25px;
-        border: 2px solid #e0e0e0;
-        display: flex;
-        align-items: center;
-        gap: 15px;
-      }
-
-      .security-icon {
-        font-size: 2em;
-      }
-
-      .security-text h4 {
-        color: #333;
-        margin-bottom: 5px;
-      }
-
-      .security-text p {
-        color: #666;
-        font-size: 0.9em;
-      }
-
-      /* Messages */
-      .messages {
-        margin-bottom: 25px;
-      }
-
-      .alert {
-        padding: 15px;
-        border-radius: 10px;
-        margin-bottom: 15px;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-      }
-
-      .alert-success {
-        background: #d4edda;
-        color: #155724;
-        border: 1px solid #c3e6cb;
-      }
-
-      .alert-error {
-        background: #f8d7da;
-        color: #721c24;
-        border: 1px solid #f5c6cb;
-      }
-
-      .alert-warning {
-        background: #fff3cd;
-        color: #856404;
-        border: 1px solid #ffc107;
-      }
-
-      .alert-icon {
-        font-size: 1.5em;
-      }
-
-      /* Form Styles */
-      .form-group {
-        margin-bottom: 25px;
-      }
-
-      .form-group label {
-        display: block;
-        margin-bottom: 10px;
-        color: #333;
-        font-weight: 500;
-        font-size: 1.1em;
-      }
-
-      .input-group {
-        position: relative;
-      }
-
-      .input-icon {
-        position: absolute;
-        left: 20px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #666;
-        font-size: 1.2em;
-      }
-
-      .form-control {
-        width: 100%;
-        padding: 18px 20px 18px 60px;
-        border: 2px solid #e0e0e0;
-        border-radius: 12px;
-        font-size: 16px;
-        transition: all 0.3s;
-        background: #f8f9fa;
-      }
-
-      .form-control:focus {
-        outline: none;
-        border-color: #ff9800;
-        background: white;
-        box-shadow: 0 5px 15px rgba(255, 152, 0, 0.1);
-      }
-
-      .form-control::placeholder {
-        color: #999;
-      }
-
-      /* Two-Factor Section */
-      .two-factor-section {
-        display: none;
-        margin-top: 20px;
-        padding: 20px;
-        background: #f8f9fa;
-        border-radius: 12px;
-        border: 2px dashed #ff9800;
-      }
-
-      .two-factor-section.active {
-        display: block;
-        animation: slideDown 0.3s ease;
-      }
-
-      @keyframes slideDown {
-        from {
-          opacity: 0;
-          transform: translateY(-10px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-
-      /* Submit Button */
-      .login-btn {
-        width: 100%;
-        padding: 18px;
-        background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
-        color: white;
-        border: none;
-        border-radius: 12px;
-        font-size: 18px;
-        font-weight: bold;
-        cursor: pointer;
-        transition: all 0.3s;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 12px;
-        box-shadow: 0 5px 15px rgba(255, 152, 0, 0.3);
-      }
-
-      .login-btn:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 20px rgba(255, 152, 0, 0.4);
-      }
-
-      .login-btn:active {
-        transform: translateY(-1px);
-      }
-
-      .login-btn.secondary {
-        background: linear-gradient(135deg, #666 0%, #333 100%);
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-      }
-
-      .login-btn.secondary:hover {
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-      }
-
-      /* Loading Animation */
-      .loading {
-        display: none;
-        text-align: center;
-        margin-top: 20px;
-      }
-
-      .spinner {
-        width: 40px;
-        height: 40px;
-        border: 4px solid #f3f3f3;
-        border-top: 4px solid #ff9800;
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-        margin: 0 auto 15px;
-      }
-
-      @keyframes spin {
-        0% {
-          transform: rotate(0deg);
-        }
-        100% {
-          transform: rotate(360deg);
-        }
-      }
-
-      /* Admin Features */
-      .admin-features {
-        margin: 30px 0;
-        padding: 20px;
-        background: #f8f9fa;
-        border-radius: 12px;
-        border-left: 4px solid #ff9800;
-      }
-
-      .admin-features h4 {
-        color: #333;
-        margin-bottom: 15px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-
-      .features-list {
-        list-style: none;
-      }
-
-      .features-list li {
-        padding: 8px 0;
-        color: #666;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-
-      .features-list li:before {
-        content: "✓";
-        color: #4caf50;
-        font-weight: bold;
-      }
-
-      /* Emergency Access */
-      .emergency-access {
-        margin-top: 25px;
-        padding: 15px;
-        background: #fff3cd;
-        border-radius: 10px;
-        border: 2px solid #ffc107;
-        text-align: center;
-      }
-
-      .emergency-access h5 {
-        color: #856404;
-        margin-bottom: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-      }
-
-      .emergency-btn {
-        display: inline-block;
-        padding: 10px 20px;
-        background: #856404;
-        color: white;
-        text-decoration: none;
-        border-radius: 6px;
-        font-size: 0.9em;
-        margin-top: 10px;
-      }
-
-      /* Back Link */
-      .back-link {
-        text-align: center;
-        margin-top: 30px;
-      }
-
-      .back-link a {
-        color: #ff9800;
-        text-decoration: none;
-        font-weight: 500;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        transition: color 0.3s;
-      }
-
-      .back-link a:hover {
-        color: #f57c00;
-        text-decoration: underline;
-      }
-
-      /* Demo Credentials */
-      .demo-credentials {
-        background: #f8f9fa;
-        border-radius: 12px;
-        padding: 20px;
-        margin-top: 25px;
-        border: 2px dashed #e0e0e0;
-      }
-
-      .demo-credentials h4 {
-        color: #333;
-        margin-bottom: 10px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-
-      .demo-credentials p {
-        color: #666;
-        margin-bottom: 5px;
-        font-size: 0.95em;
-      }
-
-      .warning-note {
-        color: #f44336;
-        font-size: 0.9em;
-        margin-top: 10px;
-        padding: 10px;
-        background: rgba(244, 67, 54, 0.1);
-        border-radius: 6px;
-      }
-
-      /* System Status */
-      .system-status {
-        position: fixed;
-        bottom: 20px;
-        left: 20px;
-        background: rgba(0, 0, 0, 0.8);
-        color: white;
-        padding: 10px 15px;
-        border-radius: 8px;
-        font-size: 0.9em;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-
-      .status-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: #4caf50;
-        animation: pulse 2s infinite;
-      }
-
-      @keyframes pulse {
-        0% {
-          opacity: 1;
-        }
-        50% {
-          opacity: 0.5;
-        }
-        100% {
-          opacity: 1;
-        }
-      }
-
-      /* Responsive */
-      @media (max-width: 480px) {
-        .login-container {
-          max-width: 100%;
-        }
-
-        .login-header,
-        .login-body {
-          padding: 30px 20px;
-        }
-
-        .login-header h1 {
-          font-size: 1.8em;
-        }
-
-        .security-badge {
-          position: relative;
-          top: 0;
-          right: 0;
-          margin: 10px auto;
-          width: fit-content;
-        }
-
-        .system-status {
-          position: relative;
-          bottom: auto;
-          left: auto;
-          margin-top: 20px;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <!-- System Status Indicator -->
-    <div class="system-status">
-      <span class="status-dot"></span>
-      <span
-        >System: Online • Last Updated:
-        <span id="currentTime">--:--</span></span
-      >
-    </div>
-
-    <div class="login-container">
-      <div class="login-card">
-        <!-- Header -->
-        <div class="login-header">
-          <div class="security-badge">
-            <span>🔒</span>
-            <span>HTTPS Secure</span>
-          </div>
-          <h1>⚙️ Admin Login</h1>
-          <p>System Administration & Management Portal</p>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login - Fingerprint Attendance System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --maroon-dark: #5D1F1A; --maroon: #7D2E28; --maroon-light: #9D4640;
+      --black: #0A0A0A; --white: #FFFFFF; --gray-light: #F5F5F5;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, var(--black) 0%, var(--maroon-dark) 50%, var(--maroon) 100%);
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .login-container { width: 100%; max-width: 480px; }
+    .login-card { background: var(--white); border-radius: 30px; box-shadow: 0 30px 80px rgba(93, 31, 26, 0.3); overflow: hidden; }
+    .login-header {
+      background: linear-gradient(135deg, var(--maroon) 0%, var(--maroon-light) 100%);
+      padding: 50px 40px; text-align: center; color: var(--white);
+    }
+    .header-icon {
+      width: 80px; height: 80px; background: rgba(255, 255, 255, 0.2);
+      border-radius: 20px; display: inline-flex; align-items: center; justify-content: center;
+      margin-bottom: 20px; backdrop-filter: blur(10px);
+    }
+    .login-header h1 { font-size: 2em; margin-bottom: 10px; font-weight: 700; }
+    .login-header p { opacity: 0.95; font-size: 1em; }
+    .login-body { padding: 40px; }
+    .messages { margin-bottom: 25px; }
+    .alert {
+      padding: 16px 20px; border-radius: 12px; margin-bottom: 15px;
+      display: flex; align-items: center; gap: 12px; animation: slideDown 0.3s ease;
+    }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    .alert-success { background: #d4edda; color: #155724; border: 2px solid #c3e6cb; }
+    .alert-error { background: #f8d7da; color: #721c24; border: 2px solid #f5c6cb; }
+    .form-group { margin-bottom: 25px; }
+    .form-group label { display: block; margin-bottom: 10px; color: var(--black); font-weight: 600; font-size: 0.95em; }
+    .input-group { position: relative; }
+    .input-icon { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: var(--maroon); width: 20px; height: 20px; }
+    .form-control {
+      width: 100%; padding: 16px 20px 16px 55px; border: 2px solid var(--gray-light);
+      border-radius: 12px; font-size: 15px; transition: all 0.3s;
+      background: var(--gray-light); font-family: 'Inter', sans-serif;
+    }
+    .form-control:focus { outline: none; border-color: var(--maroon); background: var(--white); box-shadow: 0 8px 20px rgba(125, 46, 40, 0.15); }
+    .login-btn {
+      width: 100%; padding: 18px; background: linear-gradient(135deg, var(--maroon) 0%, var(--maroon-light) 100%);
+      color: var(--white); border: none; border-radius: 12px; font-size: 16px;
+      font-weight: 600; cursor: pointer; transition: all 0.3s; box-shadow: 0 8px 20px rgba(125, 46, 40, 0.3);
+    }
+    .login-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(125, 46, 40, 0.4); }
+    .demo-credentials {
+      background: var(--gray-light); border-radius: 12px; padding: 20px;
+      margin-top: 25px; border: 2px dashed #ddd;
+    }
+    .demo-credentials h4 { color: var(--black); margin-bottom: 12px; font-size: 1em; font-weight: 600; }
+    .demo-credentials p { color: #666; margin-bottom: 8px; font-size: 0.9em; }
+    .warning-note {
+      color: var(--maroon); font-size: 0.85em; margin-top: 12px;
+      padding: 10px; background: rgba(125, 46, 40, 0.1); border-radius: 8px;
+    }
+    .back-link { text-align: center; margin-top: 25px; }
+    .back-link a {
+      color: var(--maroon); text-decoration: none; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 8px; font-size: 0.95em;
+    }
+    .back-link a:hover { color: var(--maroon-light); text-decoration: underline; }
+    @media (max-width: 480px) {
+      .login-header, .login-body { padding: 30px 25px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="header-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M12 1v6m0 6v6M4.93 4.93l4.24 4.24m5.66 5.66l4.24 4.24M1 12h6m6 0h6M4.93 19.07l4.24-4.24m5.66-5.66l4.24-4.24"></path>
+          </svg>
         </div>
-
-        <!-- Messages -->
+        <h1>Administrator Login</h1>
+        <p>System Administration Portal</p>
+      </div>
+      <div class="login-body">
         {% if messages %}
         <div class="messages">
           {% for message in messages %}
-          <div class="alert alert-{{ message.tags }}">
-            <span class="alert-icon">
-              {% if 'success' in message.tags %}✅ {% elif 'error' in
-              message.tags %}❌ {% elif 'warning' in message.tags %}⚠️ {% else
-              %}ℹ️ {% endif %}
-            </span>
-            <span>{{ message }}</span>
-          </div>
+          <div class="alert alert-{{ message.tags }}">{{ message }}</div>
           {% endfor %}
         </div>
         {% endif %}
-
-        <!-- Login Form -->
-        <div class="login-body">
-          <form method="POST" id="adminLoginForm">
-            {% csrf_token %}
-
-            <!-- Username Field -->
-            <div class="form-group">
-              <label for="adminUsername">Administrator Username</label>
-              <div class="input-group">
-                <span class="input-icon">👑</span>
-                <input
-                  type="text"
-                  id="adminUsername"
-                  name="username"
-                  class="form-control"
-                  placeholder="admin"
-                  required
-                  autocomplete="off"
-                  value="{{ request.POST.username|default:'' }}"
-                />
-              </div>
-            </div>
-
-            <!-- Password Field -->
-            <div class="form-group">
-              <label for="adminPassword">Master Password</label>
-              <div class="input-group">
-                <span class="input-icon">🔐</span>
-                <input
-                  type="password"
-                  id="adminPassword"
-                  name="password"
-                  class="form-control"
-                  placeholder="Enter master password"
-                  required
-                  autocomplete="off"
-                />
-              </div>
-            </div>
-
-            <!-- Two-Factor Authentication -->
-            <div class="two-factor-section" id="twoFactorSection">
-              <div class="form-group">
-                <label for="twoFactorCode">Two-Factor Code</label>
-                <div class="input-group">
-                  <span class="input-icon">🔢</span>
-                  <input
-                    type="text"
-                    id="twoFactorCode"
-                    class="form-control"
-                    placeholder="Enter 6-digit code"
-                    maxlength="6"
-                    pattern="\d{6}"
-                  />
-                </div>
-                <small style="color: #666; margin-top: 5px; display: block">
-                  Enter code from your authenticator app (Google Authenticator,
-                  Authy, etc.)
-                </small>
-              </div>
-            </div>
-
-            <!-- Submit Buttons -->
-            <button type="submit" class="login-btn" id="loginButton">
-              <span> Login</span>
-            </button>
-
-            <!-- Loading Indicator -->
-            <div class="loading" id="loadingIndicator">
-              <div class="spinner"></div>
-              <p>Verifying credentials...</p>
-            </div>
-          </form>
-
-          <!-- Demo Credentials -->
-          <div class="demo-credentials">
-            <h4>⚙️ Demo Admin Account</h4>
-            <p><strong>Username:</strong> admin</p>
-            <p><strong>Password:</strong> admin123</p>
-            <div class="warning-note">
-              ⚠️ Warning: This is a demo account. Change password immediately
-              after first login.
+        <form method="POST">
+          {% csrf_token %}
+          <div class="form-group">
+            <label for="adminUsername">Administrator Username</label>
+            <div class="input-group">
+              <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <input type="text" id="adminUsername" name="username" class="form-control" placeholder="Enter admin username" required value="{{ request.POST.username|default:'' }}" />
             </div>
           </div>
-
-          <!-- Back Link -->
-          <div class="back-link">
-            <a href="{% url 'landing_page' %}"> ← Back to Role Selection </a>
+          <div class="form-group">
+            <label for="adminPassword">Master Password</label>
+            <div class="input-group">
+              <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <input type="password" id="adminPassword" name="password" class="form-control" placeholder="Enter master password" required />
+            </div>
           </div>
+          <button type="submit" class="login-btn">Login to Admin Panel</button>
+        </form>
+        <div class="demo-credentials">
+          <h4>🔐 Demo Admin Account</h4>
+          <p><strong>Username:</strong> admin</p>
+          <p><strong>Password:</strong> admin123</p>
+          <div class="warning-note">⚠️ Change password after first login</div>
+        </div>
+        <div class="back-link">
+          <a href="{% url 'landing_page' %}">← Back to Role Selection</a>
         </div>
       </div>
     </div>
-
-    <script>
-      // Update current time
-      function updateCurrentTime() {
-        const now = new Date();
-        const timeString = now.toLocaleTimeString("en-US", {
-          hour12: false,
-          hour: "2-digit",
-          minute: "2-digit",
-        });
-        document.getElementById("currentTime").textContent = timeString;
-      }
-
-      setInterval(updateCurrentTime, 1000);
-      updateCurrentTime();
-
-      // Form submission handler
-      document
-        .getElementById("adminLoginForm")
-        .addEventListener("submit", function (e) {
-          const username = document
-            .getElementById("adminUsername")
-            .value.trim();
-          const password = document
-            .getElementById("adminPassword")
-            .value.trim();
-          const twoFactorCode = document
-            .getElementById("twoFactorCode")
-            .value.trim();
-          const loginButton = document.getElementById("loginButton");
-          const loadingIndicator = document.getElementById("loadingIndicator");
-          const twoFactorSection = document.getElementById("twoFactorSection");
-
-          // Basic validation
-          if (!username || !password) {
-            e.preventDefault();
-            showMessage("Please enter both username and password", "error");
-            return false;
-          }
-
-          // Check if two-factor is active and validate code
-          if (twoFactorSection.classList.contains("active") && !twoFactorCode) {
-            e.preventDefault();
-            showMessage(
-              "Please enter your two-factor authentication code",
-              "error"
-            );
-            return false;
-          }
-
-          if (
-            twoFactorSection.classList.contains("active") &&
-            !/^\d{6}$/.test(twoFactorCode)
-          ) {
-            e.preventDefault();
-            showMessage("Two-factor code must be 6 digits", "error");
-            return false;
-          }
-
-          // Show loading state
-          loginButton.style.display = "none";
-          document.getElementById("twoFactorButton").style.display = "none";
-          loadingIndicator.style.display = "block";
-
-          // Simulate security check (remove in production)
-          setTimeout(() => {
-            // Add two-factor code to form if provided
-            if (twoFactorCode) {
-              const hiddenInput = document.createElement("input");
-              hiddenInput.type = "hidden";
-              hiddenInput.name = "two_factor_code";
-              hiddenInput.value = twoFactorCode;
-              this.appendChild(hiddenInput);
-            }
-
-            // Show security message
-            showMessage("Security verification in progress...", "warning");
-          }, 500);
-
-          return true;
-        });
-
-      // Two-factor authentication toggle
-      document
-        .getElementById("twoFactorButton")
-        .addEventListener("click", function () {
-          const twoFactorSection = document.getElementById("twoFactorSection");
-          const button = this;
-
-          if (twoFactorSection.classList.contains("active")) {
-            twoFactorSection.classList.remove("active");
-            button.innerHTML = "<span>🔢 Enable Two-Factor</span>";
-            showMessage("Two-factor authentication disabled", "warning");
-          } else {
-            twoFactorSection.classList.add("active");
-            button.innerHTML = "<span>❌ Disable Two-Factor</span>";
-            showMessage(
-              "Two-factor authentication enabled. Enter code from your authenticator app.",
-              "success"
-            );
-
-            // Focus on two-factor input
-            setTimeout(() => {
-              document.getElementById("twoFactorCode").focus();
-            }, 300);
-          }
-        });
-
-      // Show message function
-      function showMessage(message, type) {
-        // Remove existing messages
-        const existingMessages = document.querySelector(".messages");
-        if (existingMessages) {
-          existingMessages.remove();
-        }
-
-        // Create messages container
-        const messagesDiv = document.createElement("div");
-        messagesDiv.className = "messages";
-
-        // Create alert
-        const alertDiv = document.createElement("div");
-        alertDiv.className = `alert alert-${type}`;
-
-        // Set icon based on type
-        let icon = "ℹ️";
-        if (type === "success") icon = "✅";
-        if (type === "error") icon = "❌";
-        if (type === "warning") icon = "⚠️";
-
-        alertDiv.innerHTML = `
-                <span class="alert-icon">${icon}</span>
-                <span>${message}</span>
-            `;
-
-        messagesDiv.appendChild(alertDiv);
-
-        // Insert after security indicator
-        const securityIndicator = document.querySelector(".security-indicator");
-        securityIndicator.parentNode.insertBefore(
-          messagesDiv,
-          securityIndicator.nextSibling
-        );
-
-        // Scroll to top
-        window.scrollTo({ top: 0, behavior: "smooth" });
-
-        // Auto-remove after 5 seconds
-        setTimeout(() => {
-          if (messagesDiv.parentNode) {
-            messagesDiv.style.opacity = "0";
-            messagesDiv.style.transition = "opacity 0.5s";
-            setTimeout(() => {
-              if (messagesDiv.parentNode) {
-                messagesDiv.parentNode.removeChild(messagesDiv);
-              }
-            }, 500);
-          }
-        }, 5000);
-      }
-
-      // Auto-focus username field
-      document.getElementById("adminUsername").focus();
-
-      // Password strength indicator (optional)
-      const passwordInput = document.getElementById("adminPassword");
-      passwordInput.addEventListener("input", function () {
-        const password = this.value;
-        let strength = 0;
-
-        if (password.length >= 8) strength++;
-        if (/[A-Z]/.test(password)) strength++;
-        if (/[a-z]/.test(password)) strength++;
-        if (/[0-9]/.test(password)) strength++;
-        if (/[^A-Za-z0-9]/.test(password)) strength++;
-
-        // Optional: Add visual strength indicator
-        // You can implement a strength meter here
-      });
-
-      // Auto-fill demo credentials (Ctrl+Shift+A)
-      document.addEventListener("keydown", function (e) {
-        if (e.ctrlKey && e.shiftKey && e.key === "A") {
-          e.preventDefault();
-          document.getElementById("adminUsername").value = "admin";
-          document.getElementById("adminPassword").value = "admin123";
-          showMessage(
-            'Demo admin credentials filled. Click "Authenticate & Login".',
-            "warning"
-          );
-        }
-      });
-
-      // Auto-logout timer warning
-      let inactivityTimer;
-      function resetInactivityTimer() {
-        clearTimeout(inactivityTimer);
-        inactivityTimer = setTimeout(() => {
-          showMessage(
-            "For security, you will be logged out due to inactivity in 1 minute.",
-            "warning"
-          );
-        }, 300000); // 5 minutes
-      }
-
-      // Reset timer on user activity
-      ["mousedown", "mousemove", "keypress", "scroll", "touchstart"].forEach(
-        (event) => {
-          document.addEventListener(event, resetInactivityTimer);
-        }
-      );
-
-      resetInactivityTimer(); // Start the timer
-    </script>
-  </body>
+  </div>
+  <script>document.getElementById("adminUsername").focus();</script>
+</body>
 </html>
